@@ -1,0 +1,162 @@
+@page
+@model ASP.NET_Web_App_Core__Razor_.Pages.Orders.DetailsModel
+@{
+    ViewData["Title"] = "Order Details";
+}
+
+<div class="page-header d-flex justify-content-between align-items-center">
+    <div>
+        <h1><i class="fas fa-file-invoice me-2"></i>Order #@Model.Order.OrderId Details</h1>
+        <p class="text-muted mb-0">View complete order information</p>
+    </div>
+    <div>
+        <a asp-page="./Print" asp-route-id="@Model.Order.OrderId" class="btn btn-secondary" target="_blank">
+            <i class="fas fa-print me-2"></i>Print
+        </a>
+        <a asp-page="./Index" class="btn btn-primary">
+            <i class="fas fa-arrow-left me-2"></i>Back to List
+        </a>
+    </div>
+</div>
+
+<div class="row g-4">
+    <!-- Order Information -->
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <i class="fas fa-info-circle me-2"></i>Order Information
+            </div>
+            <div class="card-body">
+                <dl class="row mb-0">
+                    <dt class="col-sm-4">Order ID</dt>
+                    <dd class="col-sm-8"><strong>#@Model.Order.OrderId</strong></dd>
+
+                    <dt class="col-sm-4">Order Date</dt>
+                    <dd class="col-sm-8">@Model.Order.OrderDate.ToString("MM/dd/yyyy HH:mm")</dd>
+
+                    <dt class="col-sm-4">Status</dt>
+                    <dd class="col-sm-8">
+                        @if (Model.Order.OrderStatus == "Completed")
+                        {
+                            <span class="badge bg-success">@Model.Order.OrderStatus</span>
+                        }
+                        else if (Model.Order.OrderStatus == "Pending")
+                        {
+                            <span class="badge bg-warning text-dark">@Model.Order.OrderStatus</span>
+                        }
+                        else if (Model.Order.OrderStatus == "Processing")
+                        {
+                            <span class="badge bg-info">@Model.Order.OrderStatus</span>
+                        }
+                        else if (Model.Order.OrderStatus == "Shipped")
+                        {
+                            <span class="badge bg-primary">@Model.Order.OrderStatus</span>
+                        }
+                        else
+                        {
+                            <span class="badge bg-secondary">@Model.Order.OrderStatus</span>
+                        }
+                    </dd>
+
+                    <dt class="col-sm-4">Total Amount</dt>
+                    <dd class="col-sm-8"><h5 class="mb-0 text-primary">$@Model.Order.TotalAmount.ToString("N2")</h5></dd>
+                </dl>
+            </div>
+        </div>
+    </div>
+
+    <!-- Agent Information -->
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <i class="fas fa-building me-2"></i>Agent Information
+            </div>
+            <div class="card-body">
+                <dl class="row mb-0">
+                    <dt class="col-sm-4">Agent Name</dt>
+                    <dd class="col-sm-8"><strong>@Model.Order.Agent.AgentName</strong></dd>
+
+                    <dt class="col-sm-4">Address</dt>
+                    <dd class="col-sm-8">@Model.Order.Agent.Address</dd>
+
+                    @if (!string.IsNullOrEmpty(Model.Order.Agent.PhoneNumber))
+                    {
+                        <dt class="col-sm-4">Phone</dt>
+                        <dd class="col-sm-8">@Model.Order.Agent.PhoneNumber</dd>
+                    }
+
+                    @if (!string.IsNullOrEmpty(Model.Order.Agent.Email))
+                    {
+                        <dt class="col-sm-4">Email</dt>
+                        <dd class="col-sm-8">@Model.Order.Agent.Email</dd>
+                    }
+                </dl>
+            </div>
+        </div>
+    </div>
+
+    <!-- Order Notes -->
+    @if (!string.IsNullOrEmpty(Model.Order.Notes))
+    {
+        <div class="col-md-12">
+            <div class="card">
+                <div class="card-header">
+                    <i class="fas fa-sticky-note me-2"></i>Order Notes
+                </div>
+                <div class="card-body">
+                    <p class="mb-0">@Model.Order.Notes</p>
+                </div>
+            </div>
+        </div>
+    }
+
+    <!-- Order Items -->
+    <div class="col-md-12">
+        <div class="card">
+            <div class="card-header">
+                <i class="fas fa-shopping-cart me-2"></i>Order Items (@Model.Order.OrderDetails.Count)
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>Item Name</th>
+                                <th>Description</th>
+                                <th>Unit Price</th>
+                                <th>Quantity</th>
+                                <th>Line Total</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @{
+                                int itemNumber = 1;
+                            }
+                            @foreach (var detail in Model.Order.OrderDetails)
+                            {
+                                var lineTotal = detail.Quantity * detail.UnitAmount;
+                                <tr>
+                                    <td>@itemNumber</td>
+                                    <td><strong>@detail.Item.ItemName</strong></td>
+                                    <td>@detail.Item.Description</td>
+                                    <td>$@detail.UnitAmount.ToString("N2")</td>
+                                    <td><span class="badge bg-primary">@detail.Quantity</span></td>
+                                    <td><strong>$@lineTotal.ToString("N2")</strong></td>
+                                </tr>
+                                itemNumber++;
+                            }
+                        </tbody>
+                        <tfoot class="table-light">
+                            <tr>
+                                <td colspan="5" class="text-end"><strong>Grand Total:</strong></td>
+                                <td><h5 class="mb-0 text-primary">$@Model.Order.TotalAmount.ToString("N2")</h5></td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+

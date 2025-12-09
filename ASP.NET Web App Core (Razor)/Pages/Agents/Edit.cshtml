@@ -1,0 +1,78 @@
+@page
+@model ASP.NET_Web_App_Core__Razor_.Pages.Agents.EditModel
+@{
+    ViewData["Title"] = "Edit Agent";
+}
+
+<div class="page-header">
+    <h1><i class="fas fa-user-edit me-2"></i>Edit Agent</h1>
+    <p class="text-muted mb-0">Update agent information</p>
+</div>
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header">
+                <i class="fas fa-edit me-2"></i>Agent Details
+            </div>
+            <div class="card-body">
+                <form method="post">
+                    <input type="hidden" asp-for="Agent.AgentId" />
+                    
+                    <div class="mb-3">
+                        <label asp-for="Agent.AgentName" class="form-label">Agent Name</label>
+                        <input asp-for="Agent.AgentName" class="form-control" placeholder="Enter agent name" />
+                        <span asp-validation-for="Agent.AgentName" class="text-danger"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="Agent.Address" class="form-label">Address</label>
+                        <textarea asp-for="Agent.Address" class="form-control" rows="2" 
+                                  placeholder="Enter complete address"></textarea>
+                        <span asp-validation-for="Agent.Address" class="text-danger"></span>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="Agent.PhoneNumber" class="form-label">Phone Number</label>
+                            <input asp-for="Agent.PhoneNumber" class="form-control" placeholder="555-0123" />
+                            <span asp-validation-for="Agent.PhoneNumber" class="text-danger"></span>
+                        </div>
+
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="Agent.Email" class="form-label">Email</label>
+                            <input asp-for="Agent.Email" type="email" class="form-control" placeholder="agent@example.com" />
+                            <span asp-validation-for="Agent.Email" class="text-danger"></span>
+                        </div>
+                    </div>
+
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-success">
+                            <i class="fas fa-save me-2"></i>Update Agent
+                        </button>
+                        <a asp-page="./Index" class="btn btn-secondary">
+                            <i class="fas fa-times me-2"></i>Cancel
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header bg-info text-white">
+                <i class="fas fa-info-circle me-2"></i>Information
+            </div>
+            <div class="card-body">
+                <h6>Agent ID: <strong>@Model.Agent.AgentId</strong></h6>
+                <p class="mb-2"><small class="text-muted">Created: @Model.CreatedDate?.ToString("MM/dd/yyyy")</small></p>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
+

@@ -1,0 +1,234 @@
+@page
+@model ASP.NET_Web_App_Core__Razor_.Pages.Orders.CreateModel
+@{
+    ViewData["Title"] = "Create Order";
+}
+
+<div class="page-header">
+    <h1><i class="fas fa-file-invoice-dollar me-2"></i>Create New Order</h1>
+    <p class="text-muted mb-0">Create a new order with multiple items</p>
+</div>
+
+<form method="post" id="orderForm">
+    <div class="row">
+        <div class="col-md-8">
+            <div class="card mb-4">
+                <div class="card-header">
+                    <i class="fas fa-info-circle me-2"></i>Order Information
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="OrderInput.AgentId" class="form-label">Select Agent</label>
+                            <select asp-for="OrderInput.AgentId" class="form-select" asp-items="Model.AgentsList">
+                                <option value="">-- Select Agent --</option>
+                            </select>
+                            <span asp-validation-for="OrderInput.AgentId" class="text-danger"></span>
+                        </div>
+
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="OrderInput.OrderStatus" class="form-label">Order Status</label>
+                            <select asp-for="OrderInput.OrderStatus" class="form-select">
+                                <option value="Pending">Pending</option>
+                                <option value="Processing">Processing</option>
+                                <option value="Shipped">Shipped</option>
+                                <option value="Completed">Completed</option>
+                            </select>
+                            <span asp-validation-for="OrderInput.OrderStatus" class="text-danger"></span>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="OrderInput.Notes" class="form-label">Notes (Optional)</label>
+                        <textarea asp-for="OrderInput.Notes" class="form-control" rows="2" 
+                                  placeholder="Add any special instructions or notes"></textarea>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <span><i class="fas fa-shopping-cart me-2"></i>Order Items</span>
+                    <button type="button" class="btn btn-sm btn-primary" onclick="addOrderItem()">
+                        <i class="fas fa-plus me-1"></i>Add Item
+                    </button>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-bordered" id="orderItemsTable">
+                            <thead>
+                                <tr>
+                                    <th width="40%">Item</th>
+                                    <th width="20%">Quantity</th>
+                                    <th width="20%">Unit Price</th>
+                                    <th width="15%">Total</th>
+                                    <th width="5%"></th>
+                                </tr>
+                            </thead>
+                            <tbody id="orderItemsBody">
+                                <!-- Items will be added here dynamically -->
+                            </tbody>
+                            <tfoot>
+                                <tr>
+                                    <td colspan="3" class="text-end"><strong>Grand Total:</strong></td>
+                                    <td><strong id="grandTotal">$0.00</strong></td>
+                                    <td></td>
+                                </tr>
+                            </tfoot>
+                        </table>
+                    </div>
+                    <div id="noItemsMessage" class="alert alert-info">
+                        <i class="fas fa-info-circle me-2"></i>No items added yet. Click "Add Item" to start.
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card mb-4">
+                <div class="card-header bg-info text-white">
+                    <i class="fas fa-info-circle me-2"></i>Order Summary
+                </div>
+                <div class="card-body">
+                    <h6>Instructions:</h6>
+                    <ol class="mb-0">
+                        <li>Select an agent</li>
+                        <li>Add items to the order</li>
+                        <li>Set quantities and prices</li>
+                        <li>Review total amount</li>
+                        <li>Click Save Order</li>
+                    </ol>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-body">
+                    <button type="submit" class="btn btn-success w-100 mb-2">
+                        <i class="fas fa-save me-2"></i>Save Order
+                    </button>
+                    <a asp-page="./Index" class="btn btn-secondary w-100">
+                        <i class="fas fa-times me-2"></i>Cancel
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        let itemCounter = 0;
+        const itemsData = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.Items, new System.Text.Json.JsonSerializerOptions { PropertyNamingPolicy = System.Text.Json.JsonNamingPolicy.CamelCase }));
+
+        console.log('Items loaded:', itemsData.length);
+
+        function addOrderItem() {
+            console.log('addOrderItem called, itemCounter:', itemCounter);
+            
+            const tbody = document.getElementById('orderItemsBody');
+            const noItemsMsg = document.getElementById('noItemsMessage');
+            
+            if (noItemsMsg) {
+                noItemsMsg.style.display = 'none';
+            }
+
+            const row = document.createElement('tr');
+            row.id = `item-row-${itemCounter}`;
+            
+            let optionsHtml = '<option value="">-- Select Item --</option>';
+            itemsData.forEach(item => {
+                optionsHtml += `<option value="${item.itemId}" data-price="${item.price}">${item.itemName} - $${item.price.toFixed(2)}</option>`;
+            });
+            
+            row.innerHTML = `
+                <td>
+                    <select name="OrderInput.OrderItems[${itemCounter}].ItemId" class="form-select form-select-sm" 
+                            onchange="updateItemPrice(${itemCounter})" required>
+                        ${optionsHtml}
+                    </select>
+                </td>
+                <td>
+                    <input type="number" name="OrderInput.OrderItems[${itemCounter}].Quantity" 
+                           class="form-control form-control-sm" value="1" min="1" 
+                           onchange="updateRowTotal(${itemCounter})" required />
+                </td>
+                <td>
+                    <input type="number" name="OrderInput.OrderItems[${itemCounter}].UnitAmount" 
+                           class="form-control form-control-sm" step="0.01" value="0.00" min="0.01" 
+                           onchange="updateRowTotal(${itemCounter})" required />
+                </td>
+                <td>
+                    <strong id="rowTotal-${itemCounter}">$0.00</strong>
+                </td>
+                <td>
+                    <button type="button" class="btn btn-sm btn-danger" onclick="removeOrderItem(${itemCounter})">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </td>
+            `;
+            tbody.appendChild(row);
+            itemCounter++;
+            console.log('Item row added successfully');
+        }
+
+        function updateItemPrice(index) {
+            const select = document.querySelector(`select[name="OrderInput.OrderItems[${index}].ItemId"]`);
+            const priceInput = document.querySelector(`input[name="OrderInput.OrderItems[${index}].UnitAmount"]`);
+            
+            if (select.selectedIndex > 0) {
+                const price = select.options[select.selectedIndex].getAttribute('data-price');
+                priceInput.value = parseFloat(price).toFixed(2);
+                updateRowTotal(index);
+            }
+        }
+
+        function updateRowTotal(index) {
+            const quantity = parseFloat(document.querySelector(`input[name="OrderInput.OrderItems[${index}].Quantity"]`).value) || 0;
+            const unitPrice = parseFloat(document.querySelector(`input[name="OrderInput.OrderItems[${index}].UnitAmount"]`).value) || 0;
+            const total = quantity * unitPrice;
+            
+            document.getElementById(`rowTotal-${index}`).textContent = `$${total.toFixed(2)}`;
+            updateGrandTotal();
+        }
+
+        function removeOrderItem(index) {
+            const row = document.getElementById(`item-row-${index}`);
+            row.remove();
+            updateGrandTotal();
+            
+            const tbody = document.getElementById('orderItemsBody');
+            const noItemsMsg = document.getElementById('noItemsMessage');
+            if (tbody.children.length === 0) {
+                noItemsMsg.style.display = 'block';
+            }
+        }
+
+        function updateGrandTotal() {
+            let grandTotal = 0;
+            document.querySelectorAll('[id^="rowTotal-"]').forEach(element => {
+                const value = parseFloat(element.textContent.replace('$', ''));
+                if (!isNaN(value)) {
+                    grandTotal += value;
+                }
+            });
+            document.getElementById('grandTotal').textContent = `$${grandTotal.toFixed(2)}`;
+        }
+
+        // Add first item on load
+        window.addEventListener('DOMContentLoaded', () => {
+            addOrderItem();
+        });
+
+        // Form validation
+        document.getElementById('orderForm').addEventListener('submit', function(e) {
+            const tbody = document.getElementById('orderItemsBody');
+            if (tbody.children.length === 0) {
+                e.preventDefault();
+                alert('Please add at least one item to the order.');
+                return false;
+            }
+        });
+    </script>
+}
+

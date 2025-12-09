@@ -1,0 +1,98 @@
+@page
+@model ASP.NET_Web_App_Core__Razor_.Pages.Orders.IndexModel
+@{
+    ViewData["Title"] = "Orders Management";
+}
+
+<div class="page-header d-flex justify-content-between align-items-center">
+    <div>
+        <h1><i class="fas fa-file-invoice me-2"></i>Orders Management</h1>
+        <p class="text-muted mb-0">Manage all customer orders</p>
+    </div>
+    <a asp-page="./Create" class="btn btn-warning">
+        <i class="fas fa-plus me-2"></i>Create New Order
+    </a>
+</div>
+
+@if (!string.IsNullOrEmpty(Model.SuccessMessage))
+{
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+        <i class="fas fa-check-circle me-2"></i>@Model.SuccessMessage
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+}
+
+<div class="card">
+    <div class="card-header">
+        <i class="fas fa-list me-2"></i>All Orders (@Model.Orders.Count)
+    </div>
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>Order ID</th>
+                        <th>Order Date</th>
+                        <th>Agent</th>
+                        <th>User</th>
+                        <th>Status</th>
+                        <th>Total Amount</th>
+                        <th>Items Count</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var order in Model.Orders)
+                    {
+                        <tr>
+                            <td><strong>#@order.OrderId</strong></td>
+                            <td>@order.OrderDate.ToString("MM/dd/yyyy HH:mm")</td>
+                            <td>@order.Agent.AgentName</td>
+                            <td>@(order.User?.UserName ?? "N/A")</td>
+                            <td>
+                                @if (order.OrderStatus == "Completed")
+                                {
+                                    <span class="badge bg-success">@order.OrderStatus</span>
+                                }
+                                else if (order.OrderStatus == "Pending")
+                                {
+                                    <span class="badge bg-warning text-dark">@order.OrderStatus</span>
+                                }
+                                else if (order.OrderStatus == "Processing")
+                                {
+                                    <span class="badge bg-info">@order.OrderStatus</span>
+                                }
+                                else if (order.OrderStatus == "Shipped")
+                                {
+                                    <span class="badge bg-primary">@order.OrderStatus</span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-secondary">@order.OrderStatus</span>
+                                }
+                            </td>
+                            <td><strong>$@order.TotalAmount.ToString("N2")</strong></td>
+                            <td>
+                                <span class="badge bg-primary">@order.OrderDetails.Count</span>
+                            </td>
+                            <td>
+                                <div class="action-buttons">
+                                    <a asp-page="./Details" asp-route-id="@order.OrderId" class="btn btn-sm btn-info" title="View Details">
+                                        <i class="fas fa-eye"></i>
+                                    </a>
+                                    <a asp-page="./Print" asp-route-id="@order.OrderId" class="btn btn-sm btn-secondary" title="Print" target="_blank">
+                                        <i class="fas fa-print"></i>
+                                    </a>
+                                    <a asp-page="./Delete" asp-route-id="@order.OrderId" class="btn btn-sm btn-danger" title="Delete">
+                                        <i class="fas fa-trash"></i>
+                                    </a>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+

@@ -1,0 +1,209 @@
+@page
+@model ASP.NET_Web_App_Core__Razor_.Pages.Dashboard.IndexModel
+@{
+    ViewData["Title"] = "Dashboard";
+}
+
+<div class="page-header">
+    <h1><i class="fas fa-home me-2"></i>Dashboard</h1>
+    <p class="text-muted mb-0">Welcome back, <strong>@Model.UserName</strong>!</p>
+</div>
+
+<div class="row g-4 mb-4">
+    <div class="col-md-3">
+        <div class="card dashboard-card primary">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="text-muted mb-1">Total Items</h6>
+                        <h2 class="mb-0">@Model.TotalItems</h2>
+                    </div>
+                    <div class="dashboard-icon text-primary">
+                        <i class="fas fa-box"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-3">
+        <div class="card dashboard-card success">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="text-muted mb-1">Total Agents</h6>
+                        <h2 class="mb-0">@Model.TotalAgents</h2>
+                    </div>
+                    <div class="dashboard-icon text-success">
+                        <i class="fas fa-users"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-3">
+        <div class="card dashboard-card warning">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="text-muted mb-1">Total Orders</h6>
+                        <h2 class="mb-0">@Model.TotalOrders</h2>
+                    </div>
+                    <div class="dashboard-icon text-warning">
+                        <i class="fas fa-file-invoice"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-3">
+        <div class="card dashboard-card info">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="text-muted mb-1">Total Revenue</h6>
+                        <h2 class="mb-0">$@Model.TotalRevenue.ToString("N2")</h2>
+                    </div>
+                    <div class="dashboard-icon text-info">
+                        <i class="fas fa-dollar-sign"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <i class="fas fa-chart-line me-2"></i>Recent Orders
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead>
+                            <tr>
+                                <th>Order ID</th>
+                                <th>Date</th>
+                                <th>Agent</th>
+                                <th>Status</th>
+                                <th>Amount</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var order in Model.RecentOrders)
+                            {
+                                <tr>
+                                    <td><strong>#@order.OrderId</strong></td>
+                                    <td>@order.OrderDate.ToString("MM/dd/yyyy")</td>
+                                    <td>@order.Agent.AgentName</td>
+                                    <td>
+                                        @if (order.OrderStatus == "Completed")
+                                        {
+                                            <span class="badge bg-success">@order.OrderStatus</span>
+                                        }
+                                        else if (order.OrderStatus == "Pending")
+                                        {
+                                            <span class="badge bg-warning">@order.OrderStatus</span>
+                                        }
+                                        else if (order.OrderStatus == "Processing")
+                                        {
+                                            <span class="badge bg-info">@order.OrderStatus</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-primary">@order.OrderStatus</span>
+                                        }
+                                    </td>
+                                    <td><strong>$@order.TotalAmount.ToString("N2")</strong></td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <i class="fas fa-star me-2"></i>Top Selling Items
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead>
+                            <tr>
+                                <th>Item Name</th>
+                                <th>Price</th>
+                                <th>Stock</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in Model.TopItems)
+                            {
+                                <tr>
+                                    <td><strong>@item.ItemName</strong></td>
+                                    <td>$@item.Price.ToString("N2")</td>
+                                    <td>
+                                        @if (item.StockQuantity < 20)
+                                        {
+                                            <span class="badge bg-danger">@item.StockQuantity</span>
+                                        }
+                                        else if (item.StockQuantity < 50)
+                                        {
+                                            <span class="badge bg-warning">@item.StockQuantity</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-success">@item.StockQuantity</span>
+                                        }
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4 mt-2">
+    <div class="col-md-12">
+        <div class="card">
+            <div class="card-header">
+                <i class="fas fa-tasks me-2"></i>Quick Actions
+            </div>
+            <div class="card-body">
+                <div class="row g-3">
+                    <div class="col-md-3">
+                        <a href="/Items/Create" class="btn btn-primary w-100">
+                            <i class="fas fa-plus me-2"></i>Add New Item
+                        </a>
+                    </div>
+                    <div class="col-md-3">
+                        <a href="/Agents/Create" class="btn btn-success w-100">
+                            <i class="fas fa-user-plus me-2"></i>Add New Agent
+                        </a>
+                    </div>
+                    <div class="col-md-3">
+                        <a href="/Orders/Create" class="btn btn-warning w-100">
+                            <i class="fas fa-file-invoice-dollar me-2"></i>Create Order
+                        </a>
+                    </div>
+                    <div class="col-md-3">
+                        <a href="/Reports/Index" class="btn btn-info w-100">
+                            <i class="fas fa-chart-bar me-2"></i>View Reports
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
